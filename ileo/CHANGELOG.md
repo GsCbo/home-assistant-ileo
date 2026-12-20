@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.18
+
+- Préserve le cumul Recorder et le dernier relevé importé lorsqu'un export ILEO est temporairement vide.
+- Fige l'image de base Home Assistant sur Alpine 3.24 et vérifie les builds amd64 et aarch64 en CI.
+- Aligne la documentation de l'app sur les statistiques Recorder utilisées par le tableau de bord Énergie.
+
 ## 0.1.17
 
 - Cree une statistique Recorder `ileo:water_index*` a `0 L` pour les compteurs detectes sans releve.

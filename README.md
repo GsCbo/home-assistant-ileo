@@ -78,7 +78,8 @@ Le comportement par défaut est volontairement automatique :
 
 - tous les contrats détectés sont importés ;
 - chaque contrat obtient sa propre statistique Recorder ;
-- un contrat sans consommation obtient aussi une statistique à `0 L`, puis basculera sur le relevé ILEO réel dès qu'il sera disponible.
+- un contrat sans relevé depuis sa première synchronisation obtient une statistique à `0 L`, puis bascule sur le relevé ILEO réel dès qu'il est disponible ;
+- après un premier import, un export vide laisse le cumul et le dernier relevé importé intacts.
 
 Exemples de statistiques :
 
@@ -134,8 +135,9 @@ Le runtime est en Python et vit dans `ileo/app`.
 Commandes utiles :
 
 ```bash
+python -m pip install -r requirements-dev.txt
 python -m py_compile ileo/app/*.py
-pytest tests -v
+python -m pytest tests -v
 ```
 
 ## Statut
