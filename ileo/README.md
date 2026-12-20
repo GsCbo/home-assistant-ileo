@@ -2,7 +2,7 @@
 
 App Home Assistant pour synchroniser votre consommation d'eau ILEO avec le tableau de bord Énergie.
 
-Elle récupère les relevés disponibles depuis votre espace client ILEO, les importe dans les statistiques longue durée de Home Assistant et met à jour les entités `sensor.ileo_water_index_*`.
+Elle récupère les relevés disponibles depuis votre espace client ILEO et les importe dans les statistiques longue durée de Home Assistant.
 
 ## Configuration
 
@@ -32,15 +32,13 @@ Au démarrage, l'app synchronise immédiatement les données disponibles. Lors d
 
 Ensuite, elle recommence selon la fréquence configurée avec un décalage stable entre 0 et 30 minutes afin d'éviter que toutes les installations appellent ILEO au même moment. Les synchronisations suivantes ne réimportent que les relevés plus récents que le dernier relevé déjà importé.
 
-Les entités `sensor.ileo_water_index_*` servent à afficher l'état courant. Le tableau de bord Énergie doit utiliser les statistiques Recorder publiées dans le namespace `ileo:`, par exemple `ileo:water_index_1234567`.
+Dans la section eau du tableau de bord Énergie, sélectionnez la statistique Recorder `ileo:water_index` ou, pour plusieurs contrats, celle du compteur concerné, par exemple `ileo:water_index_1234567`.
 
 ## Plusieurs contrats
 
-Si plusieurs contrats ILEO sont attachés au compte, l'app les détecte automatiquement et crée une entité par contrat.
+Si plusieurs contrats ILEO sont attachés au compte, l'app les détecte automatiquement et crée une statistique Recorder par contrat. Utilisez `meter_names` pour personnaliser les noms affichés.
 
-Un contrat sans relevé apparaît avec l'état numérique `0`, marqué par l'attribut `assumed_zero`, jusqu'à la première consommation disponible.
-
-Les entités créées par l'app via l'API d'états Home Assistant n'ont pas de `unique_id`, donc Home Assistant ne permet pas de les renommer depuis l'interface. Utilisez `meter_names` dans la configuration de l'app pour choisir les noms affichés.
+Un compteur sans relevé depuis sa première synchronisation reçoit une statistique à `0 L`. Si un export est temporairement vide après un premier import, l'app conserve le cumul et reprend au dernier relevé importé lorsque les données reviennent.
 
 ## Notes
 

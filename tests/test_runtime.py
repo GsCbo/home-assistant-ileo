@@ -411,6 +411,41 @@ async def test_sync_once_imports_empty_meter_as_zero_statistics(tmp_path: Path) 
 
 
 @pytest.mark.asyncio
+async def test_sync_once_preserves_import_marker_when_export_temporarily_empty(
+    tmp_path: Path,
+) -> None:
+    state_path = tmp_path / "last_sync.json"
+    config = _config()
+    first_reading = IleoReading(date(2025, 3, 1), 180.0, 120180)
+    ileo_client = FakeIleoClient([first_reading])
+    ha_client = FakeHomeAssistantClient()
+
+    await sync_once(
+        config, ileo_client, ha_client, state_path=state_path, today=date(2025, 3, 2)
+    )
+    initial_state = read_meter_sync_state(state_path, "default")
+    assert initial_state["statistics_sum_litres"] == 180.0
+
+    ileo_client.readings = []
+    result = await sync_once(
+        config, ileo_client, ha_client, state_path=state_path, today=date(2025, 3, 3)
+    )
+
+    assert result.imported_readings == 0
+    assert len(ha_client.statistics) == 1
+    assert read_meter_sync_state(state_path, "default") == initial_state
+
+    ileo_client.readings = [first_reading, IleoReading(date(2025, 3, 2), 20.0, 120200)]
+    result = await sync_once(
+        config, ileo_client, ha_client, state_path=state_path, today=date(2025, 3, 4)
+    )
+
+    assert result.imported_readings == 1
+    assert ha_client.statistics[-1]["stats"][-1]["sum"] == 200.0
+    assert read_meter_sync_state(state_path, "default")["statistics_sum_litres"] == 200.0
+
+
+@pytest.mark.asyncio
 async def test_sync_once_uses_configured_meter_name_for_statistics(tmp_path: Path) -> None:
     state_path = tmp_path / "last_sync.json"
     ileo_client = FakeIleoClient(

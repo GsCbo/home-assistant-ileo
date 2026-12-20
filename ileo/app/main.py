@@ -120,6 +120,9 @@ async def sync_once(
             if latest_reading_date is None or latest.date.isoformat() > latest_reading_date:
                 latest_reading_date = latest.date.isoformat()
         else:
+            if meter_sync.get("statistics_last_imported_date"):
+                LOGGER.info("Empty ILEO export for %s; keeping imported statistics", statistic_id)
+                continue
             previous_bridge_date = (
                 meter_sync.get("statistics_bridge_until_date")
                 if statistic_id_matches
